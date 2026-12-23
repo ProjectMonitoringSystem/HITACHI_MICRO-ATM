@@ -34,8 +34,8 @@
     .info-note { font-size: 12px; color: #334155; background: #eff6ff; padding: 9px 11px; border-left: 3px solid #2563eb; border-radius: 4px; margin-top: 6px; line-height: 1.5; }
     .banner-err { display: none; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; padding: 12px; border-radius: 8px; margin-bottom: 14px; font-size: 13px; }
     #loader { text-align: center; padding: 30px; font-weight: 600; color: #1e3a8a; }
-    #receipt { display: none; padding: 24px; text-align: center; }
-    .receipt-card { background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 10px; padding: 18px; text-align: left; margin-top: 14px; line-height: 1.6; }
+    #receipt { display: none; padding: 32px 20px; text-align: center; }
+    .success-badge { display: inline-block; background: #dcfce7; color: #15803d; padding: 10px 20px; border-radius: 999px; font-weight: 700; font-size: 16px; margin-bottom: 10px; }
   </style>
 </head>
 <body>
@@ -129,12 +129,7 @@
     <button type="submit" id="submitBtn" class="btn btn-submit">आवेदन जमा करें</button>
   </form>
 
-  <div id="receipt">
-    <h2 style="color:#15803d;">पंजीकरण सफलतापूर्वक पूर्ण हुआ</h2>
-    <p>हिताची एटीएम स्थापना हेतु आपकी जानकारी, जीपीएस स्थिति और बाहरी 360° वीडियो सुरक्षित रूप से दर्ज कर लिए गए हैं।</p>
-    <div class="receipt-card" id="receiptDetails"></div>
-    <button class="btn" style="margin-top:16px;" onclick="window.print()">पावती प्रिंट / पीडीएफ सहेजें</button>
-  </div>
+  <div id="receipt"></div>
 </div>
 
 <script>
@@ -380,24 +375,46 @@
     };
 
     try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 60000);
+
       const res = await fetch(WEB_APP_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        signal: controller.signal
       });
-      const out = await res.json();
+      clearTimeout(timeoutId);
+
+      const rawText = await res.text();
+      let out;
+      try {
+        out = JSON.parse(rawText);
+      } catch (_) {
+        throw new Error("सर्वर से JSON नहीं मिला (Deployment/Access जांचें): " + rawText.slice(0, 140));
+      }
       if (!out.success) throw new Error(out.message || "आवेदन जमा नहीं हो सका।");
 
       document.getElementById("atmForm").style.display = "none";
-      document.getElementById("receipt").style.display = "block";
-      document.getElementById("receiptDetails").innerHTML = `
-        <p><b>सीएससी आईडी:</b> ${payload.cscId}</p>
-        <p><b>वीएलई नाम:</b> ${payload.vleName}</p>
-        <p><b>स्थान:</b> ${payload.villWardName} (${payload.gpCityName}), विकासखंड: ${payload.blockName}, ज़िला: ${payload.distName}</p>
-        <p><b>जीपीएस निर्देशांक:</b> ${payload.latitude}, ${payload.longitude}</p>
-        <p><b>जमा करने का समय:</b> ${out.timestamp || ""}</p>
-        <p><b>360° वीडियो लिंक:</b> <a href="${out.videoUrl}" target="_blank" rel="noopener">गूगल ड्राइव पर वीडियो देखें</a></p>
+      const receipt = document.getElementById("receipt");
+      receipt.style.display = "block";
+      receipt.innerHTML = `
+        <div class="success-badge">Submit Success</div>
+        <h3 style="color:#15803d; margin: 8px 0;">आपका आवेदन सफलतापूर्वक जमा हो गया है</h3>
+        <p style="color:#475569; margin:0;">यह फ़ॉर्म बंद किया जा रहा है...</p>
       `;
+
+      setTimeout(() => {
+        window.close();
+        setTimeout(() => {
+          receipt.innerHTML = `
+            <div class="success-badge">Submit Success</div>
+            <h3 style="color:#15803d; margin: 8px 0;">आपका आवेदन सफलतापूर्वक जमा हो गया है</h3>
+            <p style="color:#475569; margin:0;">अब आप यह टैब या विंडो बंद कर सकते हैं।</p>
+          `;
+        }, 400);
+      }, 2000);
+
     } catch (err) {
       banner.style.display = "block";
       banner.textContent = "अपलोड में समस्या आई: " + err.message;
