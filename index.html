@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>हिताची एटीएम स्थापना सर्वेक्षण — सीएससी छत्तीसगढ़</title>
+  <title>हिताची एटीएम स्थापना सर्वेक्षण प्रपत्र — सीएससी छत्तीसगढ़</title>
   <style>
     * { box-sizing: border-box; font-family: 'Noto Sans Devanagari', 'Segoe UI', Roboto, Arial, sans-serif; }
     body { background: #f1f5f9; margin: 0; padding: 16px; color: #1e293b; }
@@ -150,6 +150,37 @@
     await loadMasterData();
   });
 
+  function loadMasterViaJsonp() {
+    return new Promise((resolve, reject) => {
+      const cbName = "hitachiMasterCb_" + Date.now();
+      const script = document.createElement("script");
+      const timer = setTimeout(() => {
+        cleanup();
+        reject(new Error("JSONP timeout"));
+      }, 15000);
+
+      function cleanup() {
+        clearTimeout(timer);
+        delete window[cbName];
+        if (script.parentNode) script.parentNode.removeChild(script);
+      }
+
+      window[cbName] = function (json) {
+        cleanup();
+        const rows = Array.isArray(json) ? json : (json && json.data ? json.data : []);
+        resolve(rows);
+      };
+
+      script.onerror = function () {
+        cleanup();
+        reject(new Error("JSONP load failed"));
+      };
+
+      script.src = `${WEB_APP_URL}?action=master&callback=${cbName}`;
+      document.body.appendChild(script);
+    });
+  }
+
   async function loadMasterData() {
     const loader = document.getElementById("loader");
     const banner = document.getElementById("bannerErr");
@@ -160,15 +191,22 @@
       const json = await res.json();
       masterData = Array.isArray(json) ? json : (json.data || []);
       if (!masterData.length) throw new Error("मास्टर शीट में कोई डेटा उपलब्ध नहीं है।");
-      populateLocTypes();
-      loader.style.display = "none";
-      document.getElementById("atmForm").style.display = "block";
-    } catch (err) {
-      loader.style.display = "none";
-      document.getElementById("atmForm").style.display = "block";
-      banner.style.display = "block";
-      banner.textContent = "मास्टर स्थान डेटा लोड नहीं हो सका: " + err.message + " — कृपया वेब ऐप अनुमति (Anyone) और doGet(?action=master) जांचें।";
+    } catch (fetchErr) {
+      try {
+        masterData = await loadMasterViaJsonp();
+        if (!masterData.length) throw new Error("मास्टर शीट में कोई डेटा उपलब्ध नहीं है।");
+      } catch (jsonpErr) {
+        loader.style.display = "none";
+        document.getElementById("atmForm").style.display = "block";
+        banner.style.display = "block";
+        banner.textContent = "मास्टर स्थान डेटा लोड नहीं हो सका: " + fetchErr.message + " — कृपया वेब ऐप डिप्लॉयमेंट (New version, Anyone) और Master टैब जांचें।";
+        return;
+      }
     }
+
+    populateLocTypes();
+    loader.style.display = "none";
+    document.getElementById("atmForm").style.display = "block";
   }
 
   function getUniqueSorted(arr, key) {
