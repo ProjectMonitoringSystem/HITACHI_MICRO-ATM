@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <title>Hitachi ATM Installation - VLE Survey</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { background: #f1f5f9; margin: 0; padding: 16px; color: #1e293b; }
+    .container { max-width: 680px; margin: 0 auto; background: #ffffff; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); overflow: hidden; }
+    .header { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; padding: 20px; text-align: center; }
+    .header h2 { margin: 0 0 6px; font-size: 20px; }
+    .header p { margin: 0; font-size: 13px; opacity: 0.9; }
+    .form-body { padding: 20px; }
+    .section-title { font-size: 14px; font-weight: 700; color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; margin: 18px 0 12px; text-transform: uppercase; }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #334155; }
+    label span.req { color: #dc2626; }
+    input[type="text"], input[type="tel"], input[type="email"], select, textarea {
+      width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14px; transition: 0.2s;
+    }
+    input.uppercase { text-transform: uppercase; }
+    input:focus, select:focus, textarea:focus { border-color: #2563eb; outline: none; }
+    .error-msg { color: #dc2626; font-size: 12px; margin-top: 4px; display: none; font-weight: 500; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media(max-width: 540px) { .row-2 { grid-template-columns: 1fr; } }
+    .gps-box { background: #f8fafc; border: 1.5px dashed #94a3b8; padding: 12px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .btn { background: #2563eb; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .btn:hover { background: #1d4ed8; }
+    .btn-gps { background: #0f766e; font-size: 13px; }
+    .btn-submit { width: 100%; padding: 13px; font-size: 16px; margin-top: 16px; background: #1e3a8a; }
+    .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    .video-preview { width: 100%; max-height: 240px; border-radius: 8px; margin-top: 10px; display: none; background: #000; }
+    .info-note { font-size: 12px; color: #475569; background: #eff6ff; padding: 8px 10px; border-left: 3px solid #2563eb; border-radius: 4px; margin-top: 6px; }
+    #loader { text-align: center; padding: 30px; font-weight: 600; color: #1e3a8a; }
+    #receipt { display: none; padding: 24px; text-align: center; }
+    .receipt-card { background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 10px; padding: 18px; text-align: left; margin-top: 14px; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h2>HITACHI ATM INSTALLATION SURVEY</h2>
+    <p>CSC e-Governance Services India Limited - Chhattisgarh</p>
+  </div>
+
+  <div id="loader">मास्टर लोकेशन डेटा लोड हो रहा है, कृपया प्रतीक्षा करें...</div>
+
+  <form id="atmForm" class="form-body" style="display:none;" novalidate>
+    
+    <div class="section-title">1. VLE की व्यक्तिगत जानकारी</div>
+    <div class="row-2">
+      <div class="form-group">
+        <label>12-Digit CSC ID <span class="req">*</span></label>
+        <input type="tel" id="cscId" maxlength="12" placeholder="उदा. 123456789012">
+        <div class="error-msg" id="err-cscId">कृपया सही 12 अंकों की CSC ID दर्ज करें।</div>
+      </div>
+      <div class="form-group">
+        <label>VLE Full Name <span class="req">*</span></label>
+        <input type="text" id="vleName" class="uppercase" placeholder="पूरा नाम लिखें">
+        <div class="error-msg" id="err-vleName">कृपया VLE का नाम दर्ज करें।</div>
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="form-group">
+        <label>Mobile Number <span class="req">*</span></label>
+        <input type="tel" id="mobile" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
+        <div class="error-msg" id="err-mobile">कृपया सही 10 अंकों का मोबाइल नंबर दर्ज करें।</div>
+      </div>
+      <div class="form-group">
+        <label>Email ID <span class="req">*</span></label>
+        <input type="email" id="email" placeholder="example@gmail.com">
+        <div class="error-msg" id="err-email">कृपया सही Email ID दर्ज करें।</div>
+      </div>
+    </div>
+
+    <div class="section-title">2. केंद्र की लोकेशन जानकारी (Master Data)</div>
+    <div class="row-2">
+      <div class="form-group">
+        <label>Location Type (Rural / Urban) <span class="req">*</span></label>
+        <select id="locType">
+          <option value="">-- चुनें --</option>
+        </select>
+        <div class="error-msg" id="err-locType">Location Type चुनें।</div>
+      </div>
+      <div class="form-group">
+        <label>District Name <span class="req">*</span></label>
+        <select id="distName" disabled>
+          <option value="">-- पहले Location Type चुनें --</option>
+        </select>
+        <div class="error-msg" id="err-distName">District चुनें।</div>
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="form-group">
+        <label>Block Name <span class="req">*</span></label>
+        <select id="blockName" disabled>
+          <option value="">-- पहले District चुनें --</option>
+        </select>
+        <div class="error-msg" id="err-blockName">Block चुनें।</div>
+      </div>
+      <div class="form-group">
+        <label>Gram Panchayat / City Name <span class="req">*</span></label>
+        <select id="gpCityName" disabled>
+          <option value="">-- पहले Block चुनें --</option>
+        </select>
+        <div class="error-msg" id="err-gpCityName">Gram Panchayat / City चुनें।</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Village Name / Ward Name & Number <span class="req">*</span></label>
+      <select id="villWardName" disabled>
+        <option value="">-- पहले GP / City चुनें --</option>
+      </select>
+      <div class="error-msg" id="err-villWardName">Village / Ward चुनें।</div>
+    </div>
+
+    <div class="form-group">
+      <label>Complete Shop / Center Address (Landmark सहित) <span class="req">*</span></label>
+      <textarea id="address" rows="2" class="uppercase" placeholder="दुकान का पूरा पता और पास का लैंडमार्क लिखें"></textarea>
+      <div class="error-msg" id="err-address">कृपया पूरा पता दर्ज करें।</div>
+    </div>
+
+    <div class="section-title">3. Live GPS और 360-Degree Video</div>
+    <div class="form-group">
+      <label>Center Live GPS Location <span class="req">*</span></label>
+      <div class="gps-box">
+        <div id="gpsStatus" style="font-size:13px; color:#475569;">लोकेशन कैप्चर नहीं हुई है</div>
+        <button type="button" class="btn btn-gps" onclick="captureGPS()">📍 GPS लोकेशन लें</button>
+      </div>
+      <input type="hidden" id="latitude">
+      <input type="hidden" id="longitude">
+      <div class="error-msg" id="err-gps">कृपया 'GPS लोकेशन लें' बटन दबाकर लाइव कोऑर्डिनेट्स कैप्चर करें।</div>
+    </div>
+
+    <div class="form-group">
+      <label>360-Degree Video (दुकान के अंदर और बाहर मुख्य सड़क का वीडियो) <span class="req">*</span></label>
+      <input type="file" id="videoInput" accept="video/*" capture="environment">
+      <div class="info-note">
+        <b>निर्देश:</b> मोबाइल कैमरे से 10-15 सेकंड का 360° वीडियो रिकॉर्ड करें जिसमें ATM लगाने की जगह, दुकान का फ्रंट और सामने की मुख्य सड़क स्पष्ट दिखे। (अधिकतम साइज़: 25 MB)
+      </div>
+      <video id="videoPreview" class="video-preview" controls></video>
+      <div class="error-msg" id="err-video">कृपया 360-डिग्री वीडियो रिकॉर्ड/अपलोड करें (25 MB से कम)।</div>
+    </div>
+
+    <button type="submit" id="submitBtn" class="btn btn-submit">आवेदन सबमिट करें</button>
+  </form>
+
+  <div id="receipt">
+    <h2 style="color:#15803d;">✅ पंजीकरण सफल रहा!</h2>
+    <p>Hitachi ATM Installation के लिए आपकी जानकारी और 360° वीडियो सुरक्षित दर्ज कर लिया गया है।</p>
+    <div class="receipt-card" id="receiptDetails"></div>
+    <button class="btn" style="margin-top:16px;" onclick="window.print()">🖨️ रसीद प्रिंट / PDF सेव करें</button>
+  </div>
+</div>
+
+<script>
+  let masterData = [];
+  let selectedRecord = null;
+  let videoBase64Data = "";
+  let videoMimeTypeData = "";
+
+  // पेज लोड होते ही Master Data और GPS प्राप्त करें
+  window.onload = function() {
+    google.script.run.withSuccessHandler(function(data) {
+      masterData = data;
+      populateLocTypes();
+      document.getElementById('loader').style.display = 'none';
+      document.getElementById('atmForm').style.display = 'block';
+      captureGPS();
+    }).getLocationMasterData();
+  };
+
+  function getUniqueSorted(arr, key) {
+    return [...new Set(arr.map(item => item[key]))].filter(Boolean).sort();
+  }
+
+  function populateDropdown(id, items, defaultText) {
+    const sel = document.getElementById(id);
+    sel.innerHTML = `<option value="">${defaultText}</option>`;
+    items.forEach(val => {
+      const opt = document.createElement('option');
+      opt.value = val;
+      opt.textContent = val;
+      sel.appendChild(opt);
+    });
+    sel.disabled = items.length === 0;
+  }
+
+  function populateLocTypes() {
+    const types = getUniqueSorted(masterData, 'locType');
+    populateDropdown('locType', types, '-- Location Type चुनें --');
+  }
+
+  document.getElementById('locType').addEventListener('change', function() {
+    const val = this.value;
+    const filtered = masterData.filter(r => r.locType === val);
+    populateDropdown('distName', getUniqueSorted(filtered, 'distName'), '-- District चुनें --');
+    populateDropdown('blockName', [], '-- पहले District चुनें --');
+    populateDropdown('gpCityName', [], '-- पहले Block चुनें --');
+    populateDropdown('villWardName', [], '-- पहले GP / City चुनें --');
+    selectedRecord = null;
+  });
+
+  document.getElementById('distName').addEventListener('change', function() {
+    const lt = document.getElementById('locType').value;
+    const filtered = masterData.filter(r => r.locType === lt && r.distName === this.value);
+    populateDropdown('blockName', getUniqueSorted(filtered, 'blockName'), '-- Block चुनें --');
+    populateDropdown('gpCityName', [], '-- पहले Block चुनें --');
+    populateDropdown('villWardName', [], '-- पहले GP / City चुनें --');
+    selectedRecord = null;
+  });
+
+  document.getElementById('blockName').addEventListener('change', function() {
+    const lt = document.getElementById('locType').value;
+    const dist = document.getElementById('distName').value;
+    const filtered = masterData.filter(r => r.locType === lt && r.distName === dist && r.blockName === this.value);
+    populateDropdown('gpCityName', getUniqueSorted(filtered, 'gpCityName'), '-- GP / City चुनें --');
+    populateDropdown('villWardName', [], '-- पहले GP / City चुनें --');
+    selectedRecord = null;
+  });
+
+  document.getElementById('gpCityName').addEventListener('change', function() {
+    const lt = document.getElementById('locType').value;
+    const dist = document.getElementById('distName').value;
+    const blk = document.getElementById('blockName').value;
+    const filtered = masterData.filter(r => r.locType === lt && r.distName === dist && r.blockName === blk && r.gpCityName === this.value);
+    populateDropdown('villWardName', getUniqueSorted(filtered, 'villWardName'), '-- Village / Ward चुनें --');
+    selectedRecord = null;
+  });
+
+  document.getElementById('villWardName').addEventListener('change', function() {
+    const lt = document.getElementById('locType').value;
+    const dist = document.getElementById('distName').value;
+    const blk = document.getElementById('blockName').value;
+    const gp = document.getElementById('gpCityName').value;
+    selectedRecord = masterData.find(r => 
+      r.locType === lt && r.distName === dist && r.blockName === blk && r.gpCityName === gp && r.villWardName === this.value
+    ) || null;
+  });
+
+  // Auto-GPS Capture
+  function captureGPS() {
+    const status = document.getElementById('gpsStatus');
+    if (!navigator.geolocation) {
+      status.innerHTML = "<span style='color:#dc2626'>आपके ब्राउज़र में GPS समर्थित नहीं है।</span>";
+      return;
+    }
+    status.innerHTML = "GPS प्राप्त किया जा रहा है...";
+    navigator.geolocation.getCurrentPosition(
+      function(pos) {
+        const lat = pos.coords.latitude.toFixed(6);
+        const lng = pos.coords.longitude.toFixed(6);
+        document.getElementById('latitude').value = lat;
+        document.getElementById('longitude').value = lng;
+        status.innerHTML = `<span style="color:#15803d; font-weight:600;">✔ Lat: ${lat}, Lng: ${lng}</span>`;
+        document.getElementById('err-gps').style.display = 'none';
+      },
+      function(err) {
+        status.innerHTML = "<span style='color:#dc2626'>लोकेशन अनुमति (Permission) चालू करें और पुनः प्रयास करें।</span>";
+      },
+      { enableHighAccuracy: true, timeout: 15000 }
+    );
+  }
+
+  // 360 Video File Handling
+  document.getElementById('videoInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    const errEl = document.getElementById('err-video');
+    const preview = document.getElementById('videoPreview');
+    videoBase64Data = "";
+    videoMimeTypeData = "";
+
+    if (!file) return;
+    if (file.size > 25 * 1024 * 1024) {
+      errEl.textContent = "फ़ाइल 25 MB से बड़ी है। कृपया छोटा (10-15 सेकंड का) वीडियो रिकॉर्ड करें।";
+      errEl.style.display = 'block';
+      this.value = "";
+      preview.style.display = 'none';
+      return;
+    }
+
+    errEl.style.display = 'none';
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = 'block';
+
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      const base64String = evt.target.result.split(',')[1];
+      videoBase64Data = base64String;
+      videoMimeTypeData = file.type || "video/mp4";
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // Inline Validation & Form Submit
+  document.getElementById('atmForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    let isValid = true;
+
+    const showErr = (id, cond) => {
+      document.getElementById(id).style.display = cond ? 'block' : 'none';
+      if (cond) isValid = false;
+    };
+
+    const cscId = document.getElementById('cscId').value.trim();
+    const vleName = document.getElementById('vleName').value.trim().toUpperCase();
+    const mobile = document.getElementById('mobile').value.trim();
+    const email = document.getElementById('email').value.trim().toLowerCase();
+    const address = document.getElementById('address').value.trim().toUpperCase();
+    const lat = document.getElementById('latitude').value;
+    const lng = document.getElementById('longitude').value;
+
+    showErr('err-cscId', !/^\d{12}$/.test(cscId));
+    showErr('err-vleName', vleName.length < 3);
+    showErr('err-mobile', !/^[6-9]\d{9}$/.test(mobile));
+    showErr('err-email', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+    showErr('err-locType', !document.getElementById('locType').value);
+    showErr('err-distName', !document.getElementById('distName').value);
+    showErr('err-blockName', !document.getElementById('blockName').value);
+    showErr('err-gpCityName', !document.getElementById('gpCityName').value);
+    showErr('err-villWardName', !selectedRecord);
+    showErr('err-address', address.length < 5);
+    showErr('err-gps', !lat || !lng);
+    showErr('err-video', !videoBase64Data);
+
+    if (!isValid) return;
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = "वीडियो अपलोड और डेटा सबमिट हो रहा है... प्रतीक्षा करें";
+
+    const payload = {
+      cscId: cscId,
+      vleName: vleName,
+      mobile: mobile,
+      email: email,
+      locType: selectedRecord.locType,
+      distName: selectedRecord.distName,
+      distCode: selectedRecord.distCode,
+      blockName: selectedRecord.blockName,
+      blockCode: selectedRecord.blockCode,
+      gpCityName: selectedRecord.gpCityName,
+      gpCityCode: selectedRecord.gpCityCode,
+      villWardName: selectedRecord.villWardName,
+      villWardCode: selectedRecord.villWardCode,
+      address: address,
+      latitude: lat,
+      longitude: lng,
+      videoBase64: videoBase64Data,
+      videoMimeType: videoMimeTypeData
+    };
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false;
+        btn.textContent = "आवेदन सबमिट करें";
+        if (res.success) {
+          document.getElementById('atmForm').style.display = 'none';
+          document.getElementById('receipt').style.display = 'block';
+          document.getElementById('receiptDetails').innerHTML = `
+            <p><b>CSC ID:</b> ${payload.cscId}</p>
+            <p><b>VLE Name:</b> ${payload.vleName}</p>
+            <p><b>Location:</b> ${payload.villWardName} (${payload.gpCityName}), Block: ${payload.blockName}, Dist: ${payload.distName}</p>
+            <p><b>GPS Coordinates:</b> ${payload.latitude}, ${payload.longitude}</p>
+            <p><b>Submitted On:</b> ${res.timestamp}</p>
+            <p><b>360° Video Link:</b> <a href="${res.videoUrl}" target="_blank">Google Drive पर वीडियो देखें</a></p>
+          `;
+        } else {
+          alert(res.message);
+        }
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false;
+        btn.textContent = "आवेदन सबमिट करें";
+        alert("अपलोड में समस्या आई: " + err.message);
+      })
+      .submitHitachiForm(payload);
+  });
+</script>
+
+</body>
+</html>
