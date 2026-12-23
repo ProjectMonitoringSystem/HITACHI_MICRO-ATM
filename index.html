@@ -16,7 +16,7 @@
     .form-group { margin-bottom: 14px; }
     label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #334155; }
     label span.req { color: #dc2626; }
-    input[type="text"], input[type="tel"], input[type="email"], select, textarea {
+    input[type="text"], input[type="tel"], select, textarea {
       width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14px; transition: 0.2s;
     }
     input.uppercase, textarea.uppercase { text-transform: uppercase; }
@@ -51,7 +51,7 @@
   <form id="atmForm" class="form-body" style="display:none;" novalidate>
     <div id="bannerErr" class="banner-err"></div>
 
-    <div class="section-title">1. उद्यमी (वीएलई) की व्यक्तिगत जानकारी</div>
+    <div class="section-title">1. उद्यमी (वीएलई) की जानकारी</div>
     <div class="row-2">
       <div class="form-group">
         <label>12 अंकों की सीएससी आईडी <span class="req">*</span></label>
@@ -62,19 +62,6 @@
         <label>वीएलई का पूरा नाम <span class="req">*</span></label>
         <input type="text" id="vleName" class="uppercase" placeholder="पूरा नाम लिखें">
         <div class="error-msg" id="err-vleName">कृपया वीएलई का पूरा नाम दर्ज करें।</div>
-      </div>
-    </div>
-
-    <div class="row-2">
-      <div class="form-group">
-        <label>मोबाइल नंबर <span class="req">*</span></label>
-        <input type="tel" id="mobile" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
-        <div class="error-msg" id="err-mobile">कृपया मान्य 10 अंकों का मोबाइल नंबर दर्ज करें।</div>
-      </div>
-      <div class="form-group">
-        <label>ईमेल पता <span class="req">*</span></label>
-        <input type="email" id="email" placeholder="example@domain.com">
-        <div class="error-msg" id="err-email">कृपया मान्य ईमेल पता दर्ज करें।</div>
       </div>
     </div>
 
@@ -151,7 +138,6 @@
 </div>
 
 <script>
-  // यहाँ अपना गूगल ऐप्स स्क्रिप्ट वेब ऐप (/exec) यूआरएल पेस्ट करें
   const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzcWNk9abpOnk1VBRu_rBLukiRCJJTFgu3vLhAZLwqir1CSnY07xssuroFFobYcljPo/exec";
 
   let masterData = [];
@@ -181,7 +167,7 @@
       loader.style.display = "none";
       document.getElementById("atmForm").style.display = "block";
       banner.style.display = "block";
-      banner.textContent = "मास्टर स्थान डेटा लोड नहीं हो सका: " + err.message + " — कृपया वेब ऐप अनुमति और doGet(?action=master) जांचें।";
+      banner.textContent = "मास्टर स्थान डेटा लोड नहीं हो सका: " + err.message + " — कृपया वेब ऐप अनुमति (Anyone) और doGet(?action=master) जांचें।";
     }
   }
 
@@ -315,16 +301,12 @@
 
     const cscId = document.getElementById("cscId").value.trim();
     const vleName = document.getElementById("vleName").value.trim().toUpperCase();
-    const mobile = document.getElementById("mobile").value.trim();
-    const email = document.getElementById("email").value.trim().toLowerCase();
     const address = document.getElementById("address").value.trim().toUpperCase();
     const lat = document.getElementById("latitude").value;
     const lng = document.getElementById("longitude").value;
 
     showErr("err-cscId", !/^\d{12}$/.test(cscId));
     showErr("err-vleName", vleName.length < 3);
-    showErr("err-mobile", !/^[6-9]\d{9}$/.test(mobile));
-    showErr("err-email", !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
     showErr("err-locType", !document.getElementById("locType").value);
     showErr("err-distName", !document.getElementById("distName").value);
     showErr("err-blockName", !document.getElementById("blockName").value);
@@ -341,7 +323,8 @@
     btn.textContent = "वीडियो अपलोड और आवेदन जमा हो रहा है...";
 
     const payload = {
-      cscId, vleName, mobile, email,
+      cscId,
+      vleName,
       locType: selectedRecord.locType,
       distName: selectedRecord.distName,
       distCode: selectedRecord.distCode,
